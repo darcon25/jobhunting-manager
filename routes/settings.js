@@ -6,7 +6,7 @@ const { complete, errorMessage } = require('../lib/llm');
 const MODELS = {
   anthropic: ['claude-sonnet-5-5', 'claude-opus-5-5', 'claude-haiku-5-5'],
   openai: ['gpt-5', 'gpt-5-mini'],
-  openrouter: ['anthropic/claude-sonnet-5.5', 'openai/gpt-5', 'google/gemini-2.5-pro']
+  openrouter: ['anthropic/claude-sonnet-5.5', 'anthropic/claude-opus-5.5', 'openai/gpt-5']
 };
 
 function providerList() {

@@ -69,9 +69,9 @@ API Key 就像一把鑰匙，讓這個工具用你的帳號呼叫 AI，費用由
 |---|---|---|---|
 | 便宜快速 | `claude-haiku-5-5` | `gpt-5-mini` | — |
 | 平衡（建議） | `claude-sonnet-5-5` | — | `anthropic/claude-sonnet-5.5` |
-| 最高品質 | `claude-opus-5-5` | `gpt-5` | `openai/gpt-5`、`google/gemini-2.5-pro` |
+| 最高品質 | `claude-opus-5-5` | `gpt-5` | `anthropic/claude-opus-5.5`、`openai/gpt-5` |
 
-模型名稱會隨服務商更新而改變；下拉選單找不到時，選「自行輸入模型名稱」貼上服務商官網上的名稱即可。實際價格以各服務商官網為準。
+OpenRouter 上還有 Gemini 等其他家模型，到 <https://openrouter.ai/models> 找到名稱後用「自行輸入模型名稱」貼上。模型名稱會隨服務商更新而改變；下拉選單找不到時，選「自行輸入模型名稱」貼上服務商官網上的名稱即可。實際價格以各服務商官網為準。
 
 ### 選配：公司研究自動搜尋
 
