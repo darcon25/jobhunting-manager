@@ -1,0 +1,11 @@
+node_modules/
+.env
+data/config.json
+data/resume.md
+data/signature.md
+data/rules.md
+data/applications/*.json
+data/*-backups/
+data/resume-health.json
+.superpowers/
+scripts/privacy-patterns.local

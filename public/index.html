@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jobhunting Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">Jobhunting Manager</div>
+        <button id="btn-new" class="btn-new">＋ 新增應徵</button>
+        <button id="btn-master-resume" class="btn-secondary btn-master">✎ 母版履歷</button>
+        <button id="btn-rules" class="btn-secondary btn-master">📐 分析規則</button>
+        <button id="btn-ai-settings" class="btn-secondary btn-master">⚙ AI 設定</button>
+        <button id="btn-signature" class="btn-secondary btn-master">✉ 簽名檔</button>
+      </div>
+      <div id="sidebar-calendar" class="sidebar-calendar"></div>
+      <div class="app-list">
+        <section class="app-group" data-status="todo">
+          <div class="app-group-title">尚未投遞 <span class="app-group-count"></span></div>
+          <div class="app-group-items" data-status="todo"></div>
+        </section>
+        <section class="app-group" data-status="active">
+          <div class="app-group-title">審核中 <span class="app-group-count"></span></div>
+          <div class="app-group-items" data-status="active"></div>
+        </section>
+        <section class="app-group" data-status="rejected">
+          <div class="app-group-title">拒絕 <span class="app-group-count"></span></div>
+          <div class="app-group-items" data-status="rejected"></div>
+        </section>
+        <section class="app-group" data-status="offer">
+          <div class="app-group-title">錄取 <span class="app-group-count"></span></div>
+          <div class="app-group-items" data-status="offer"></div>
+        </section>
+      </div>
+      <div class="sidebar-footer">
+        <button id="btn-replay-tour" class="btn-secondary btn-master">？ 重看導覽</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="empty-state" class="empty-state">
+        <p>點擊「＋ 新增應徵」開始</p>
+      </div>
+
+      <div id="app-form" class="app-form hidden">
+
+        <div class="job-link-row">
+          <input id="input-job-url" type="url" placeholder="貼上 LinkedIn 職缺連結，自動填入公司、職位、JD（只填空白欄位）" class="input-field" />
+          <button id="btn-job-link" class="btn-secondary">讀取</button>
+          <span id="job-link-status" class="status-text"></span>
+        </div>
+
+        <div class="form-header">
+          <input id="input-company" type="text" placeholder="公司名稱" class="input-field" />
+          <input id="input-position" type="text" placeholder="職位" class="input-field" />
+          <input id="input-company-website" type="url" placeholder="公司官網（用於擷取品牌配色）" class="input-field" />
+          <button id="btn-delete" class="btn-danger">刪除</button>
+        </div>
+
+        <div class="date-row">
+          <label for="input-applied-at">投遞日</label>
+          <input id="input-applied-at" type="date" class="input-date" />
+          <label for="input-replied-at">收到回覆日</label>
+          <input id="input-replied-at" type="date" class="input-date" />
+        </div>
+
+        <section class="section">
+          <div class="section-title">
+            <span>公司研究</span>
+            <button id="btn-research" class="btn-secondary">自動搜尋</button>
+          </div>
+          <div class="research-grid">
+            <label>企業文化</label>
+            <textarea id="research-culture" rows="3" placeholder="AI 自動填入，可編輯..."></textarea>
+            <label>最新願景</label>
+            <textarea id="research-vision" rows="3" placeholder="AI 自動填入，可編輯..."></textarea>
+            <label>產品動態</label>
+            <textarea id="research-news" rows="3" placeholder="AI 自動填入，可編輯..."></textarea>
+            <label>補充資訊</label>
+            <textarea id="research-supplement" rows="3" placeholder="手動貼入 LinkedIn / 官網 / 新聞..."></textarea>
+          </div>
+          <div id="research-error" class="error-banner"></div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">JD（職缺描述）</div>
+          <textarea id="input-jd" rows="8" placeholder="貼上職缺描述 (Job Description)..."></textarea>
+        </section>
+
+        <section class="section">
+          <div class="section-title">
+            <span>履歷</span>
+            <span id="resume-reload-status" class="status-text"></span>
+            <button id="btn-reload-resume" class="btn-secondary">重新載入</button>
+          </div>
+          <textarea id="input-resume" rows="12" placeholder="從 DESIGN.md 載入中..."></textarea>
+        </section>
+
+        <div class="analyze-bar">
+          <button id="btn-analyze" class="btn-primary">分析</button>
+          <span id="analyze-status" class="status-text"></span>
+          <label for="input-output-lang" class="lang-label">輸出語言</label>
+          <select id="input-output-lang" class="input-select">
+            <option value="auto">跟隨 JD</option>
+            <option value="en">English</option>
+            <option value="zh">繁體中文</option>
+          </select>
+        </div>
+
+        <div id="results" class="results hidden">
+
+          <section class="section">
+            <div class="section-title">缺口報告</div>
+            <div class="gap-section-label">公司最看重的五件事</div>
+            <div id="result-keywords" class="gap-list"></div>
+            <div class="gap-section-label">符合項目</div>
+            <div id="result-matched" class="gap-list"></div>
+            <div class="gap-section-label">欠缺項目</div>
+            <div id="result-missing" class="gap-list"></div>
+          </section>
+
+          <section class="section print-section">
+            <div class="section-title no-print">
+              <span>輸出文件</span>
+              <span class="output-actions no-print">
+                <button id="btn-localize" class="btn-secondary no-print" disabled>切換語言</button>
+                <button id="btn-word-resume" class="btn-secondary no-print">履歷 Word</button>
+                <button id="btn-word-cover" class="btn-secondary no-print">Cover Letter Word</button>
+                <button id="btn-print" class="btn-secondary no-print">匯出 PDF</button>
+              </span>
+            </div>
+            <div id="localize-error" class="error-banner"></div>
+            <div class="doc-block">
+              <div class="doc-label no-print">
+                <span>客製化履歷</span>
+                <span class="doc-actions no-print">
+                  <span id="resume-edit-status" class="status-text"></span>
+                  <button id="btn-edit-resume" class="btn-secondary no-print" data-target="result-resume">✏️ 編輯</button>
+                </span>
+              </div>
+              <div id="gap-legend" class="gap-legend no-print"></div>
+              <div id="result-resume" class="resume-output beamjobs"></div>
+              <textarea id="edit-result-resume" class="doc-editor hidden no-print" rows="26"
+                        spellcheck="false" aria-label="編輯客製化履歷（Markdown）"></textarea>
+            </div>
+            <div class="doc-block page-break">
+              <div class="doc-label no-print">
+                <span>Cover Letter</span>
+                <span class="doc-actions no-print">
+                  <span id="cover-edit-status" class="status-text"></span>
+                  <button id="btn-edit-cover" class="btn-secondary no-print" data-target="result-cover-letter">✏️ 編輯</button>
+                </span>
+              </div>
+              <div id="result-cover-letter" class="resume-output beamjobs"></div>
+              <textarea id="edit-result-cover-letter" class="doc-editor hidden no-print" rows="18"
+                        spellcheck="false" aria-label="編輯 Cover Letter（Markdown）"></textarea>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <div id="master-resume-panel" class="master-panel hidden">
+    <div class="master-panel-box">
+      <div class="master-panel-header">
+        <span>母版履歷 — data/resume.md</span>
+        <button id="btn-master-close" class="btn-secondary">關閉</button>
+      </div>
+      <p class="master-panel-hint">這是所有客製化履歷與 Cover Letter 的來源。儲存前會自動備份舊版。</p>
+      <textarea id="master-resume-text" rows="24" spellcheck="false"></textarea>
+      <div id="master-resume-error" class="error-banner"></div>
+      <div class="master-panel-actions">
+        <button id="btn-master-save" class="btn-primary">儲存</button>
+        <span class="health-target-label">比對</span>
+        <select id="health-target" class="input-select"></select>
+        <button id="btn-health-check" class="btn-secondary">🩺 健檢</button>
+        <span id="master-resume-status" class="status-text"></span>
+        <span id="health-last-run" class="status-text"></span>
+      </div>
+      <div id="health-result" class="health-result"></div>
+    </div>
+  </div>
+
+  <div id="tour-bubble" class="tour-bubble hidden no-print">
+    <p id="tour-text"></p>
+    <div class="tour-actions">
+      <button id="btn-tour-skip" class="btn-secondary">跳過導覽</button>
+      <button id="btn-tour-next" class="btn-primary">下一步</button>
+    </div>
+  </div>
+
+  <div id="onboarding-modal" class="master-panel onboarding-modal hidden no-print">
+    <div class="master-panel-box onboarding-box">
+      <div class="master-panel-header">
+        <span>👋 開始使用 Jobhunting Manager</span>
+      </div>
+      <div class="onboarding-layout">
+        <ol id="onboarding-steps" class="onboarding-steps"></ol>
+        <div id="onboarding-body" class="onboarding-body"></div>
+      </div>
+      <div class="master-panel-actions onboarding-actions">
+        <button id="btn-onboarding-later" class="btn-secondary">稍後</button>
+        <button id="btn-onboarding-next" class="btn-primary">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ai-settings-panel" class="master-panel hidden">
+    <div class="master-panel-box">
+      <div class="master-panel-header">
+        <span>AI 設定</span>
+        <button id="btn-ai-settings-close" class="btn-secondary">關閉</button>
+      </div>
+      <div id="ai-settings-form" class="ai-settings-form"></div>
+    </div>
+  </div>
+
+  <div id="rules-panel" class="master-panel hidden">
+    <div class="master-panel-box">
+      <div class="master-panel-header">
+        <span>分析規則 — data/rules.md</span>
+        <button id="btn-rules-close" class="btn-secondary">關閉</button>
+      </div>
+      <p class="master-panel-hint">AI 寫客製履歷時會遵守這 4 條規則。規則用英文寫給 AI 看，改完按儲存，下一次分析就生效。</p>
+      <ul id="rules-sections" class="rules-sections"></ul>
+      <textarea id="rules-text" rows="20" spellcheck="false"></textarea>
+      <div id="rules-error" class="error-banner"></div>
+      <div class="master-panel-actions">
+        <button id="btn-rules-save" class="btn-primary">儲存</button>
+        <button id="btn-rules-reset" class="btn-secondary">還原預設</button>
+        <span id="rules-status" class="status-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="proofread-panel" class="master-panel hidden no-print">
+    <div class="master-panel-box">
+      <div class="master-panel-header">
+        <span id="proofread-title">匯出前檢查：拼字與文法</span>
+      </div>
+      <p class="master-panel-hint">勾選要套用的修正，未勾選的會保留原樣。只檢查拼字與文法，不會改寫內容。</p>
+      <div id="proofread-list" class="proofread-list"></div>
+      <div id="proofread-error" class="error-banner"></div>
+      <div class="master-panel-actions">
+        <button id="btn-proofread-apply" class="btn-primary">套用勾選的修正並匯出</button>
+        <button id="btn-proofread-skip" class="btn-secondary">不改，直接匯出</button>
+        <button id="btn-proofread-cancel" class="btn-secondary">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="signature-panel" class="master-panel hidden">
+    <div class="master-panel-box">
+      <div class="master-panel-header">
+        <span>簽名檔 — data/signature.md</span>
+        <button id="btn-signature-close" class="btn-secondary">關閉</button>
+      </div>
+      <p class="master-panel-hint">給 head hunter 的自我介紹與連結。複製出來是純文字，貼進 Email／LinkedIn 都不會跑版。</p>
+      <textarea id="signature-text" rows="18" spellcheck="false"></textarea>
+      <div id="signature-error" class="error-banner"></div>
+      <div class="master-panel-actions">
+        <button id="btn-signature-copy" class="btn-primary">📋 複製</button>
+        <button id="btn-signature-save" class="btn-secondary">儲存</button>
+        <span id="signature-status" class="status-text"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="ai-settings.js"></script>
+  <script src="pdf-title.js"></script>
+  <script src="onboarding.js"></script>
+  <script src="tour.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
