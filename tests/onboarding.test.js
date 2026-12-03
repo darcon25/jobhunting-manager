@@ -71,7 +71,7 @@ describe('小精靈接線', () => {
   });
 });
 
-describe('導覽泡泡（步驟 6～7）', () => {
+describe('導覽泡泡（步驟 6～8）', () => {
   const tourJs = read('tour.js');
 
   test('tour.js 監聽 analysis-done，且在 app.js 之前載入', () => {
@@ -82,15 +82,33 @@ describe('導覽泡泡（步驟 6～7）', () => {
 
   test('步驟 6、7 文案與目標', () => {
     expect(tourJs).toContain("target: 'results'");
-    expect(tourJs).toContain('6/7：你的客製履歷完成了！按「✏️ 編輯」可以直接修改內容，改完記得儲存。');
+    expect(tourJs).toContain('6/8：你的客製履歷完成了！按「✏️ 編輯」可以直接修改內容，改完記得儲存。');
     expect(tourJs).toContain("target: 'btn-print'");
-    expect(tourJs).toContain('7/7：改好就按這裡匯出 PDF。匯出前會先幫你做拼字檢查，在列印視窗選「另存為 PDF」。');
+    expect(tourJs).toContain('7/8：改好就按這裡匯出 PDF。匯出前會先幫你做拼字檢查，在列印視窗選「另存為 PDF」。');
   });
 
-  test('afterprint 完成導覽並送 tourDone: true', () => {
-    expect(tourJs).toMatch(/addEventListener\('afterprint'[\s\S]{0,300}finishTour\(/);
+  test('匯出後進入第 8 步：看板動畫，按「知道了」才完成並送 tourDone', () => {
+    expect(tourJs).toMatch(/addEventListener\('afterprint'[\s\S]{0,200}showTourStep\(2\)/);
+    expect(tourJs).toContain('8/8：用左側看板追蹤每份應徵');
+    expect(tourJs).toContain("target: 'app-list'");
+    expect(tourJs).toMatch(/next: '知道了'/);
     expect(tourJs).toMatch(/function markTourDone[\s\S]{0,200}tourDone: true/);
-    expect(tourJs).toContain('🎉 完成！之後每份新職缺，按「＋ 新增應徵」照「貼網址 → 分析 → 修改 → 匯出」做就好。');
+    expect(tourJs).not.toMatch(/finishTour/);
+  });
+
+  test('看板動畫：直式四區、兩張示範卡片、四個步驟說明', () => {
+    for (const text of ['尚未投遞', '審核中', '拒絕', '錄取', '已投 14 天…', '兩週未回覆', '拿到 offer！',
+      '① 投遞後，把卡片拖到「審核中」', '② 卡片會自動顯示已經投了幾天', '③ 滿兩週沒回音，自動移到「拒絕」', '④ 有好消息？拖到「錄取」🎉']) {
+      expect(tourJs).toContain(text);
+    }
+    const css = read('style.css');
+    expect(css).toMatch(/@keyframes tour-move-a/);
+    expect(css).toMatch(/@keyframes tour-move-b/);
+    expect(css).toMatch(/prefers-reduced-motion[\s\S]{0,200}\.tour-demo/);
+  });
+
+  test('左側看板有 id 讓第 8 步指向它', () => {
+    expect(html).toMatch(/<div id="app-list" class="app-list">/);
   });
 
   test('跳過導覽也送 tourDone', () => {
