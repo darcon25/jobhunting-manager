@@ -180,7 +180,8 @@ textarea::placeholder { color: var(--muted); }
      上下邊距 10mm 後為 288mm，不必刪內容就塞得進一頁。 */
   .resume-output { border: none; background: white; color: black; font-size: 10.5pt; line-height: 1.4; padding: 0; }
   .print-section { display: block !important; }
-  .beamjobs { box-shadow: none; border: none; padding: 10mm 12mm; }
+  /* 超出一頁時，padding 要在每一頁都出現，否則第二頁的字會貼齊紙張上緣 */
+  .beamjobs { box-shadow: none; border: none; padding: 10mm 12mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
   /* 列印專用的緊縮間距：內容本身已壓到一頁的量（CLA-13），但實測仍超出 4mm。
      只縮 padding 或 bullet 間距都不夠（291mm / 288mm，仍 2 頁），加上章節與
      職位間距才降到 275mm，留 22mm 餘裕。螢幕上的閱讀間距維持原樣。 */
@@ -188,6 +189,9 @@ textarea::placeholder { color: var(--muted); }
   .beamjobs .r-role { margin: 10px 0 3px; }
   .beamjobs .r-bullets li { margin: 2px 0; }
   .doc-block.page-break { break-before: page; margin-top: 0; }
+  /* 標題留在頁尾、內容跑到下一頁會很難看：標題跟著內容走，短清單整組換頁 */
+  .beamjobs .r-section, .beamjobs .r-role { break-after: avoid; }
+  .beamjobs .r-bullets li, .beamjobs ul.r-inline { break-inside: avoid; }
   /* 缺口標記只是給自己看的輔助，不可印出去給 HR 看到 */
   .gap-mark { background: none !important; color: inherit !important;
               border: none !important; box-shadow: none !important; padding: 0 !important; }

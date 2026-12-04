@@ -647,9 +647,41 @@ function closeProofread() {
   document.getElementById('proofread-panel').classList.add('hidden');
 }
 
+const A4_HEIGHT_MM = 297;
+
+// 量客製履歷印出來有多高：把 style.css 裡 @media print 的規則直接套上去、寬度設成 A4 列印寬，
+// 量完立刻還原。同一段同步程式裡做完，畫面來不及重畫，使用者看不到閃動；也不用另外抄一份列印樣式。
+function resumePrintHeightMm() {
+  const printRules = [...document.styleSheets]
+    .flatMap(sheet => { try { return [...sheet.cssRules]; } catch { return []; } })
+    .filter(rule => rule instanceof CSSMediaRule && rule.media.mediaText.includes('print'))
+    .flatMap(rule => [...rule.cssRules].map(r => r.cssText));
+  const style = document.createElement('style');
+  style.textContent = printRules.join('\n');
+  const resume = document.getElementById('result-resume');
+  const prevWidth = resume.style.width;
+  document.head.appendChild(style);
+  // A4 寬 210mm = 793.7px，但 Chrome 列印實際排版用 794px；差 0.3px 就會讓貼邊的那行多折一行
+  resume.style.width = '794px';
+  const mm = resume.getBoundingClientRect().height * 25.4 / 96;
+  resume.style.width = prevWidth;
+  style.remove();
+  return mm;
+}
+
 async function proofreadThenPrint() {
   // 還在編輯框裡的修改要先存，不然檢查和列印的都是舊版
   for (const id of Object.keys(DOC_EDITORS)) if (isEditing(id)) await saveEdit(id);
+
+  // 差一行就會多出一頁，而且要到列印預覽才發現。先量，超過就讓使用者決定
+  if (document.getElementById('result-resume').dataset.md) {
+    const height = resumePrintHeightMm();
+    if (height > A4_HEIGHT_MM) {
+      const over = Math.ceil(height - A4_HEIGHT_MM);
+      const go = confirm(`履歷印出來約 ${Math.round(height)} mm，超過一頁 A4（${A4_HEIGHT_MM} mm）約 ${over} mm，會分成兩頁。\n\n大約再刪 ${Math.ceil(over / 5)} 行就能回到一頁。\n要回去修改按「取消」，仍要匯出按「確定」。`);
+      if (!go) return;
+    }
+  }
 
   const md = {};
   for (const [doc, id] of Object.entries(PROOFREAD_DOCS)) md[doc] = document.getElementById(id).dataset.md || '';

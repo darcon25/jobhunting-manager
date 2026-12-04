@@ -92,3 +92,20 @@ describe('列印密度（2026-11-10）', () => {
     expect(printCss).toMatch(/\.resume-output\s*\{[^}]*font-size:\s*10\.5pt/);
   });
 });
+
+describe('履歷超出一頁時的分頁', () => {
+  const printCss = printBlocks(css);
+
+  it('續頁也有上下邊距：padding 跟著每一頁複製', () => {
+    const beam = printCss.match(/\.beamjobs\s*\{[^}]*\}/);
+    expect(beam[0]).toMatch(/box-decoration-break:\s*clone/);
+  });
+
+  it('章節與職位標題不會孤零零留在頁尾', () => {
+    expect(printCss).toMatch(/\.beamjobs \.r-section,\s*\.beamjobs \.r-role\s*\{[^}]*break-after:\s*avoid/);
+  });
+
+  it('單一 bullet 和兩欄短清單不會被切成兩半', () => {
+    expect(printCss).toMatch(/\.beamjobs \.r-bullets li,\s*\.beamjobs ul\.r-inline\s*\{[^}]*break-inside:\s*avoid/);
+  });
+});
